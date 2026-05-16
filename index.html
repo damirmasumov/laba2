@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Лаба 2</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --accent-color: #007bff; 
+            --console-bg: #e8f4f8;
+            --console-text: #0d4a8c;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        
+        .mode-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .modern-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .modern-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .modern-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #444;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .modern-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+       
+        input:checked + .modern-slider {
+            background-color: #00ffcc;
+        }
+
+        input:checked + .modern-slider:before {
+            transform: translateX(20px);
+        }
+
+        .mode-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #aaa;
+            transition: color 0.3s;
+        }
+
+        .mode-label.active {
+            color: #00ffcc;
+        }
+        body.dark-theme {
+            --bg-color: #0f2027; 
+            --card-color: #1f1f1f;
+            --text-color: #e0e0e0;
+            --accent-color: #00f2fe; 
+            --console-bg: #050505;
+            --console-text: #00ffcc;
+            --shadow: 0 4px 15px rgba(0,242,254,0.3);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.4s ease; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            background-color: var(--card-color);
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            position: relative;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--accent-color);
+            font-size: 1.8em;
+            letter-spacing: 1px;
+        }
+
+        #theme-toggle {
+            position: absolute;
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%);
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #000;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        #theme-toggle:hover {
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .theme-section {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px 0;
+            display: flex;
+            flex-direction: column; 
+            align-items: center;
+            gap: 25px;
+            padding: 30px;
+            background-color: var(--card-color);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .theme-concept {
+            text-align: center;
+            width: 100%;
+        }
+
+        .theme-concept h3 {
+            margin: 0;
+            color: var(--accent-color);
+            font-size: 2.2em; 
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .user-avatars {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .avatar-holder {
+            width: 45%; 
+            max-width: 500px; 
+            height: auto; 
+            border-radius: 20px; 
+            border: 6px solid var(--accent-color);
+            box-shadow: 0 0 30px rgba(0, 123, 255, 0.4);
+            transition: all 0.4s ease;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card.console-wrapper {
+            grid-column: 1 / -1; 
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+            color: var(--accent-color);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        input {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            background-color: rgba(255,255,255,0.1);
+            color: var(--text-color);
+            outline: none;
+            width: 70px;
+            border: 1px solid rgba(128,128,128,0.3);
+        }
+        input.idx { width: 50px; } 
+
+        button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.8; }
+
+        #console {
+            background-color: var(--console-bg);
+            color: var(--console-text);
+            padding: 20px;
+            border-radius: 15px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 16px;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Лаба 2</h1>
+    <button id="theme-toggle" onclick="toggleTheme()">Переключить Тему</button>
+</header>
+
+<div class="theme-section">
+    <div class="theme-concept">
+        <h3 id="theme-title">Светлая Тема</h3>
+    </div>
+    <div class="user-avatars">
+        <img src="damir_light.png" id="avatar-damir" alt="Damir" class="avatar-holder">
+        <img src="friend_light.png" id="avatar-friend" alt="Friend" class="avatar-holder">
+    </div>
+</div>
+
+<div class="container">
+    <div class="mode-toggle-container">
+        <span id="labelMutable" class="mode-label active">Обычный массив</span>
+        
+        <label class="modern-switch">
+            <input type="checkbox" id="immutToggle" onchange="toggleImmutable()">
+            <span class="modern-slider"></span>
+        </label>
+        
+        <span id="labelImmutable" class="mode-label">Immutable</span>
+    </div>
+    <script>
+        function toggleImmutable() {
+        let isChecked = document.getElementById('immutToggle').checked;
+        if (isChecked) {
+            document.getElementById('labelMutable').classList.remove('active');
+            document.getElementById('labelImmutable').classList.add('active');
+        } else {
+            document.getElementById('labelMutable').classList.add('active');
+            document.getElementById('labelImmutable').classList.remove('active');
+        }
+        
+        req('/settings/toggle_immutable?val=' + isChecked);
+    }
+    </script>
+    <div class="card">
+        <h2>ArraySequence</h2>
+        <div class="controls">
+            <button onclick="req('/array/create')">Создать</button>
+            <button onclick="req('/array/print')">Вывод</button>
+        </div>
+        <div class="controls">
+            <input type="number" id="arrVal" placeholder="Число">
+            <button onclick="req('/array/append?val=' + val('arrVal'))">Append</button>
+            <button onclick="req('/array/prepend?val=' + val('arrVal'))">Prepend</button>
+        </div>
+        <div class="controls">
+            <input type="number" id="arrIdx" class="idx" placeholder="Idx" min="0">
+            <button onclick="req('/array/insert?val=' + val('arrVal') + '&idx=' + val('arrIdx'))">InsertAt</button>
+        </div>
+        <div class="controls">
+            <input type="text" id="arrConcat" placeholder="10,20,30" style="width: 100px;">
+            <button onclick="req('/array/concat?vals=' + val('arrConcat'))">Concat (Склеить)</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>LinkedList</h2>
+        <div class="controls">
+            <button onclick="req('/list/create')">Создать</button>
+            <button onclick="req('/list/print')">Вывод</button>
+        </div>
+        <div class="controls">
+            <input type="number" id="listVal" placeholder="Число">
+            <button onclick="req('/list/append?val=' + val('listVal'))">Append</button>
+            <button onclick="req('/list/prepend?val=' + val('listVal'))">Prepend</button>
+        </div>
+        <div class="controls">
+            <input type="number" id="listIdx" class="idx" placeholder="Idx" min="0">
+            <button onclick="req('/list/insert?val=' + val('listVal') + '&idx=' + val('listIdx'))">InsertAt</button>
+        </div>
+        <div class="controls">
+            <input type="text" id="listConcat" placeholder="10,20,30" style="width: 100px;">
+            <button onclick="req('/list/concat?vals=' + val('listConcat'))">Concat (Склеить)</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>BitSequence</h2>
+        <div class="controls">
+            <button onclick="req('/bits/create')">Создать пустой</button>
+            <button onclick="req('/bits/print')">Вывод</button>
+        </div>
+        <div class="controls">
+            <input type="number" id="bitVal" placeholder="1/0" min="0" max="1">
+            <button onclick="req('/bits/append?val=' + val('bitVal'))">Append</button>
+            <button onclick="req('/bits/not')">NOT</button>
+        </div>
+        <div class="controls">
+            <input type="text" id="bitMask" placeholder="1,0,1,1" style="width: 100px;">
+            <button onclick="req('/bits/and?vals=' + val('bitMask'))">AND (&)</button>
+            <button onclick="req('/bits/or?vals=' + val('bitMask'))">OR (|)</button>
+            <button onclick="req('/bits/xor?vals=' + val('bitMask'))">XOR (^)</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Map-Reduce & Immutable</h2>
+        <div class="controls">
+            <button onclick="req('/mapreduce/run_array')">Map-Reduce (Array)</button>
+            <button onclick="req('/mapreduce/run_list')">Map-Reduce (List)</button>
+        </div>
+    </div>
+
+    <div class="card console-wrapper">
+        <div id="console">Очень хочу сдать</div>
+    </div>
+</div>
+
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        const toggleBtn = document.getElementById('theme-toggle');
+        const themeTitle = document.getElementById('theme-title');
+        
+        const avatarDamir = document.getElementById('avatar-damir');
+        const avatarFriend = document.getElementById('avatar-friend');
+        
+        body.classList.toggle('dark-theme');
+        
+        if (body.classList.contains('dark-theme')) {
+            toggleBtn.innerText = "Светлая Тема";
+            themeTitle.innerText = "Темная Тема";
+            avatarDamir.src = "damir_dark.png";
+            avatarFriend.src = "friend_dark.png";
+        } else {
+            toggleBtn.innerText = "Темная Тема";
+            themeTitle.innerText = "Светлая Тема";
+            avatarDamir.src = "damir_light.png";
+            avatarFriend.src = "friend_light.png";
+        }
+    }
+
+    function val(id) { return document.getElementById(id).value; }
+
+    async function req(url) {
+        const cons = document.getElementById('console');
+        cons.innerText = `⏳ Отправка команды на сервер...`;
+        
+        try {
+            const fullUrl = 'http://127.0.0.1:8081' + url;
+            const res = await fetch(fullUrl);
+            
+            // ЧИТАЕМ СЫРОЙ ТЕКСТ (чтобы поймать пустоту)
+            const text = await res.text();
+            
+            if (!text || text.trim() === "") {
+                cons.innerHTML = `<span style="color: #ff3333;"><b>❌ КРИТИЧЕСКИЙ СБОЙ В C++:</b><br>
+                Сервер оборвал соединение. Это значит, что твой метод (например, Append) вызвал ошибку памяти (Segfault), и Windows "убила" сервер.<br>
+                <b>Что делать:</b> Проверь свой код в ArraySequence.h или ListSequence.h. Ищи ошибки работы с указателями!</span>`;
+                return; // Останавливаем выполнение
+            }
+
+            try {
+                const data = JSON.parse(text);
+                
+                if (data.type === "Immutable Test") {
+                    cons.innerHTML = `
+                        <b style="color: #4facfe">🛡️ ТЕСТ НЕИЗМЕНЯЕМОСТИ:</b>\n
+                        1. Было:    [ ${data.original_before.join(', ')} ]\n
+                        2. Действие: ${data.operation}\n
+                        3. Стало:   [ ${data.result_new_object.join(', ')} ]\n
+                        4. Итог:    [ ${data.original_after.join(', ')} ]\n
+                        <i style="color: #ffc107">${data.conclusion}</i>
+                    `;
+                } else if (data.error) {
+                    cons.innerText = `❌ Ошибка в C++: ${data.error}`;
+                } else if (data.data) {
+                    cons.innerText = `📊 Результат: [ ${data.data.join(', ')} ]`;
+                } else if (data["3_Reduce_Sum"] !== undefined) {
+                    cons.innerText = `🔥 Map-Reduce (${data.target}):\n  Оригинал: [${data["0_Original"].join(', ')}]\n Map (x2): [ ${data["1_Map_x2"].join(', ')} ]\n   Where (Even): [ ${data["2_Where_Even"].join(', ')} ]\n   Reduce (Sum): ${data["3_Reduce_Sum"]}`;
+                } else {
+                    cons.innerText = `✅ ${data.msg || "Готово"}`;
+                }
+            } catch (err) {
+                // Если сервер прислал не JSON, а какую-то дичь (например 404 страницу html)
+                cons.innerText = `❌ Ошибка данных. Сервер прислал не JSON, а вот это:\n${text}`;
+            }
+            
+        } catch (e) {
+            cons.innerText = `❌ Ошибка связи! Сервер выключен или не отвечает на порту 8081.\nПроверь черную консоль!`;
+        }
+    }
+</script>
+
+</body>
+</html>
