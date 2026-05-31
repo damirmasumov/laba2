@@ -5,32 +5,44 @@
 #include "ArraySequence.h"
 
 template <class T, class U>
-Sequence<U>* Map(const Sequence<T>* seq, U (*mapper)(T)) {
-    ArraySequence<U>* result = new ArraySequence<U>();
-    for (size_t i = 0; i < seq->GetLength(); ++i) {
-        result->Append(mapper(seq->Get(i)));
+Sequence<U>* Map(Sequence<T>* seq, U (*mapFunc)(T)) {
+    Sequence<U>* result = new ArraySequence<U>();
+    SequenceIterator<T>* it = seq->GetIterator();
+    
+    while (it->HasNext()) {
+        result->Append(mapFunc(it->Next()));
     }
+    
+    delete it;
     return result;
 }
 
 template <class T>
-Sequence<T>* Where(const Sequence<T>* seq, bool (*predicate)(T)) {
-    ArraySequence<T>* result = new ArraySequence<T>();
-    for (size_t i = 0; i < seq->GetLength(); ++i) {
-        T item = seq->Get(i);
-        if (predicate(item)) {
+Sequence<T>* Where(Sequence<T>* seq, bool (*filterFunc)(T)) {
+    Sequence<T>* result = new ArraySequence<T>();
+    SequenceIterator<T>* it = seq->GetIterator();
+    
+    while (it->HasNext()) {
+        T item = it->Next();
+        if (filterFunc(item)) {
             result->Append(item);
         }
     }
+    
+    delete it;
     return result;
 }
 
 template <class T, class U>
-U Reduce(const Sequence<T>* seq, U (*reducer)(U, T), U initialValue) {
-    U result = initialValue;
-    for (size_t i = 0; i < seq->GetLength(); ++i) {
-        result = reducer(result, seq->Get(i));
+U Reduce(Sequence<T>* seq, U (*reduceFunc)(U, T), U startValue) {
+    U result = startValue;
+    SequenceIterator<T>* it = seq->GetIterator();
+    
+    while (it->HasNext()) {
+        result = reduceFunc(result, it->Next());
     }
+    
+    delete it;
     return result;
 }
 

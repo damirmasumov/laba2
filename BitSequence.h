@@ -3,8 +3,8 @@
 
 #include "Sequence.h"
 #include "ArraySequence.h"
-#include <stdexcept>
-#include <algorithm>
+#include "SequenceIterator.h"
+#include <utility>
 
 class Bit {
 private:
@@ -28,119 +28,146 @@ public:
 
 class BitSequence : public Sequence<Bit> {
 private:
-    ArraySequence<Bit>* bits;
+    ArraySequence<Bit> bits;
 
 public:
-    BitSequence() {
-        bits = new ArraySequence<Bit>();
-    }
+    BitSequence() : bits() {}
 
-    BitSequence(Bit* items, size_t count) {
-        bits = new ArraySequence<Bit>(items, count);
-    }
+    BitSequence(Bit* items, size_t count) : bits(items, count) {}
 
-    BitSequence(const BitSequence& other) {
-        bits = new ArraySequence<Bit>(*other.bits);
-    }
+    BitSequence(const BitSequence& other) : bits(other.bits) {}
 
-    ~BitSequence() override {
-        delete bits;
-    }
+    BitSequence(BitSequence&& other) : bits(std::move(other.bits)) {}
 
-    Bit GetFirst() const override { return bits->GetFirst(); }
-    Bit GetLast() const override { return bits->GetLast(); }
-    Bit Get(size_t index) const override { return bits->Get(index); }
-    size_t GetLength() const override { return bits->GetLength(); }
+    ~BitSequence() override {}
+
+    Bit GetFirst() const override { return bits.GetFirst(); }
+    Bit GetLast() const override { return bits.GetLast(); }
+    Bit Get(size_t index) const override { return bits.Get(index); }
+    size_t GetLength() const override { return bits.GetLength(); }
 
     Sequence<Bit>* GetSubsequence(size_t startIndex, size_t endIndex) const override {
-        ArraySequence<Bit>* sub = static_cast<ArraySequence<Bit>*>(bits->GetSubsequence(startIndex, endIndex));
+        Sequence<Bit>* sub = bits.GetSubsequence(startIndex, endIndex);
         BitSequence* newBitSeq = new BitSequence();
-        for(size_t i = 0; i < sub->GetLength(); ++i) {
-            newBitSeq->Append(sub->Get(i));
+        SequenceIterator<Bit>* it = sub->GetIterator();
+        
+        while (it->HasNext()) {
+            newBitSeq->Append(it->Next());
         }
+        
+        delete it;
         delete sub;
         return newBitSeq;
     }
 
     Sequence<Bit>* Append(Bit item) override {
-        bits->Append(item);
+        bits.Append(item);
         return this;
     }
 
     Sequence<Bit>* Prepend(Bit item) override {
-        bits->Prepend(item);
+        bits.Prepend(item);
         return this;
     }
 
     Sequence<Bit>* InsertAt(Bit item, size_t index) override {
-        bits->InsertAt(item, index);
+        bits.InsertAt(item, index);
         return this;
     }
 
     Sequence<Bit>* Concat(Sequence<Bit>* list) const override {
         BitSequence* newSeq = new BitSequence(*this);
-        for (size_t i = 0; i < list->GetLength(); ++i) {
-            newSeq->Append(list->Get(i));
+        SequenceIterator<Bit>* it = list->GetIterator();
+        
+        while (it->HasNext()) {
+            newSeq->Append(it->Next());
         }
+        
+        delete it;
         return newSeq;
     }
 
     BitSequence* And(const BitSequence* other) const {
-        size_t maxSize = std::max(this->GetLength(), other->GetLength());
         BitSequence* result = new BitSequence();
+        SequenceIterator<Bit>* it1 = this->GetIterator();
+        SequenceIterator<Bit>* it2 = other->GetIterator();
         
-        for (size_t i = 0; i < maxSize; ++i) {
-            Bit bit1 = (i < this->GetLength()) ? this->Get(i) : Bit(0);
-            Bit bit2 = (i < other->GetLength()) ? other->Get(i) : Bit(0);
+        while (it1->HasNext() || it2->HasNext()) {
+            Bit bit1 = it1->HasNext() ? it1->Next() : Bit(0);
+            Bit bit2 = it2->HasNext() ? it2->Next() : Bit(0);
             result->Append(bit1 & bit2);
         }
+        
+        delete it1;
+        delete it2;
         return result;
     }
 
     BitSequence* Or(const BitSequence* other) const {
-        size_t maxSize = std::max(this->GetLength(), other->GetLength());
         BitSequence* result = new BitSequence();
+        SequenceIterator<Bit>* it1 = this->GetIterator();
+        SequenceIterator<Bit>* it2 = other->GetIterator();
         
-        for (size_t i = 0; i < maxSize; ++i) {
-            Bit bit1 = (i < this->GetLength()) ? this->Get(i) : Bit(0);
-            Bit bit2 = (i < other->GetLength()) ? other->Get(i) : Bit(0);
+        while (it1->HasNext() || it2->HasNext()) {
+            Bit bit1 = it1->HasNext() ? it1->Next() : Bit(0);
+            Bit bit2 = it2->HasNext() ? it2->Next() : Bit(0);
             result->Append(bit1 | bit2);
         }
+        
+        delete it1;
+        delete it2;
         return result;
     }
 
     BitSequence* Xor(const BitSequence* other) const {
-        size_t maxSize = std::max(this->GetLength(), other->GetLength());
         BitSequence* result = new BitSequence();
+        SequenceIterator<Bit>* it1 = this->GetIterator();
+        SequenceIterator<Bit>* it2 = other->GetIterator();
         
-        for (size_t i = 0; i < maxSize; ++i) {
-            Bit bit1 = (i < this->GetLength()) ? this->Get(i) : Bit(0);
-            Bit bit2 = (i < other->GetLength()) ? other->Get(i) : Bit(0);
+        while (it1->HasNext() || it2->HasNext()) {
+            Bit bit1 = it1->HasNext() ? it1->Next() : Bit(0);
+            Bit bit2 = it2->HasNext() ? it2->Next() : Bit(0);
             result->Append(bit1 ^ bit2);
         }
+        
+        delete it1;
+        delete it2;
         return result;
     }
 
     BitSequence* Not() const {
         BitSequence* result = new BitSequence();
-        for (size_t i = 0; i < this->GetLength(); ++i) {
-            result->Append(~this->Get(i));
+        SequenceIterator<Bit>* it = this->GetIterator();
+        
+        while (it->HasNext()) {
+            result->Append(~it->Next());
         }
+        
+        delete it;
         return result;
     }
 
-    // --- œ–»Ã≈Õ≈Õ»≈ Ã¿— » ---
     template <class U>
     Sequence<U>* ApplyMask(Sequence<U>* target) const {
         ArraySequence<U>* result = new ArraySequence<U>();
-        size_t limit = std::min(this->GetLength(), target->GetLength());
+        SequenceIterator<Bit>* maskIt = this->GetIterator();
+        SequenceIterator<U>* targetIt = target->GetIterator();
         
-        for (size_t i = 0; i < limit; ++i) {
-            if (this->Get(i).GetValue() == true) {
-                result->Append(target->Get(i));
+        while (maskIt->HasNext() && targetIt->HasNext()) {
+            Bit m = maskIt->Next();
+            U t = targetIt->Next();
+            if (m.GetValue()) {
+                result->Append(t);
             }
         }
+        
+        delete maskIt;
+        delete targetIt;
         return result;
+    }
+
+    SequenceIterator<Bit>* GetIterator() const override {
+        return bits.GetIterator();
     }
 };
 

@@ -2,11 +2,12 @@
 #define SEQUENCE_H
 
 #include <cstddef>
+#include "SequenceIterator.h"
 
 template <class T>
 class Sequence {
 public:
-    virtual ~Sequence() {}
+    virtual ~Sequence() = default;
 
     virtual T GetFirst() const = 0;
     virtual T GetLast() const = 0;
@@ -18,6 +19,8 @@ public:
     virtual Sequence<T>* Prepend(T item) = 0;
     virtual Sequence<T>* InsertAt(T item, size_t index) = 0;
     virtual Sequence<T>* Concat(Sequence<T>* list) const = 0;
+    
+    virtual SequenceIterator<T>* GetIterator() const = 0;
 };
 
 #endif

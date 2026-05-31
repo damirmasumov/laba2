@@ -21,7 +21,7 @@ void RunLinkedListTests() {
     CheckEqual<int>(10, list.GetFirst(), "LinkedList (Append): первый элемент",
         "10, 20",
         "head смотрит не туда. Косяк с добавлением самого первого элемента.");
-    CheckEqual<int>(20, list.GetLast(), "LinkedList (Append): последний элемент",
+    CheckEqual<int>(30, list.GetLast(), "LinkedList (Append): последний элемент",
         "10, 20",
         "tail не обновился. Новый узел должен был стать хвостом.");
 

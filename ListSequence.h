@@ -1,85 +1,107 @@
 #ifndef LIST_SEQUENCE_H
 #define LIST_SEQUENCE_H
 
+#include <utility>
 #include "Sequence.h"
 #include "LinkedList.h"
-#include <stdexcept>
+#include "SequenceException.h"
+#include "SequenceIterator.h"
 
 template <class T>
 class ListSequence : public Sequence<T> {
 private:
-    LinkedList<T>* list;
+    LinkedList<T> list;
+
+    class ListIter : public SequenceIterator<T> {
+    private:
+        typename LinkedList<T>::Iterator it;
+        typename LinkedList<T>::Iterator end;
+    public:
+        ListIter(typename LinkedList<T>::Iterator begin, typename LinkedList<T>::Iterator end_it) 
+            : it(begin), end(end_it) {}
+        
+        bool HasNext() const override { 
+            return it != end; 
+        }
+        
+        T Next() override { 
+            T val = *it;
+            ++it;
+            return val; 
+        }
+    };
 
 public:
-    ListSequence() {
-        list = new LinkedList<T>();
-    }
+    ListSequence() : list() {}
 
-    ListSequence(T* items, size_t count) {
-        list = new LinkedList<T>(items, count);
-    }
+    ListSequence(T* items, size_t count) : list(items, count) {}
 
-    ListSequence(const LinkedList<T>& linkedList) {
-        list = new LinkedList<T>(linkedList);
-    }
+    ListSequence(const LinkedList<T>& linkedList) : list(linkedList) {}
 
-    ListSequence(const ListSequence<T>& seq) {
-        list = new LinkedList<T>(*seq.list);
-    }
+    ListSequence(const ListSequence<T>& seq) : list(seq.list) {}
 
-    ~ListSequence() override {
-        delete list;
-    }
+    ListSequence(ListSequence<T>&& seq) : list(std::move(seq.list)) {}
+
+    ~ListSequence() override {}
 
     T GetFirst() const override {
-        return list->GetFirst();
+        return list.GetFirst();
     }
 
     T GetLast() const override {
-        return list->GetLast();
+        return list.GetLast();
     }
 
     T Get(size_t index) const override {
-        return list->Get(index);
+        return list.Get(index);
     }
 
     ListSequence<T>* GetSubsequence(size_t startIndex, size_t endIndex) const override {
-        if (startIndex > endIndex || endIndex >= list->GetLength()) {
-            throw std::out_of_range("IndexOutOfRange");
+        size_t listLen = list.GetLength();
+        if (startIndex > endIndex || endIndex >= listLen) {
+            size_t badIndex = (endIndex >= listLen) ? endIndex : startIndex;
+            throw IndexOutOfRangeException(badIndex, listLen);
         }
         
-        ListSequence<T>* subSeq = new ListSequence<T>();
-        for (size_t i = startIndex; i <= endIndex; ++i) {
-            subSeq->Append(list->Get(i));
-        }
-        return subSeq;
+        LinkedList<T>* subListPtr = list.GetSubList(startIndex, endIndex);
+        ListSequence<T>* result = new ListSequence<T>(*subListPtr);
+        delete subListPtr; 
+        return result;
     }
 
     size_t GetLength() const override {
-        return list->GetLength();
+        return list.GetLength();
     }
 
     Sequence<T>* Append(T item) override {
-        list->Append(item);
+        list.Append(item);
         return this;
     }
 
     Sequence<T>* Prepend(T item) override {
-        list->Prepend(item);
+        list.Prepend(item);
         return this;
     }
 
     Sequence<T>* InsertAt(T item, size_t index) override {
-        list->InsertAt(item, index);
+        list.InsertAt(item, index);
         return this;
     }
 
     Sequence<T>* Concat(Sequence<T>* otherSeq) const override {
         ListSequence<T>* newSeq = new ListSequence<T>(*this);
-        for (size_t i = 0; i < otherSeq->GetLength(); ++i) {
-            newSeq->Append(otherSeq->Get(i));
+        SequenceIterator<T>* it = otherSeq->GetIterator();
+        
+        while (it->HasNext()) {
+            newSeq->Append(it->Next());
         }
+        
+        delete it;
         return newSeq;
+    }
+
+    SequenceIterator<T>* GetIterator() const override {
+        return new ListIter(list.begin(), list.end());
     }
 };
 
