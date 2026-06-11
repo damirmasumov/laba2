@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include "SequenceException.h"
+#include <algorithm>
 
 template <class T>
 class DynamicArray {
@@ -14,14 +15,14 @@ public:
     DynamicArray(size_t size) : items((size > 0) ? new T[size]() : nullptr), size(size) {}
     
     DynamicArray(T* items, size_t count) : items((count > 0) ? new T[count]() : nullptr), size(count) {
-        for (size_t i = 0; i < count; ++i) {
-            this->items[i] = items[i];
+        if (this->items != nullptr && items != nullptr && count > 0) {
+            std::copy(items, items + count, this->items);
         }
     }
 
     DynamicArray(const DynamicArray<T>& dynamicArray) : items((dynamicArray.size > 0) ? new T[dynamicArray.size]() : nullptr), size(dynamicArray.size) {
-        for (size_t i = 0; i < this->size; ++i) {
-            this->items[i] = dynamicArray.items[i]; 
+        if (this->items != nullptr && items != nullptr && count > 0) {
+            std::copy(items, items + count, this->items);
         }
     }
 
@@ -53,12 +54,11 @@ public:
         return size;
     }
 
-    void Set(size_t index, T value) {
-        if (index >= size) {
-            throw IndexOutOfRangeException(index, size);
-        }
-        items[index] = value;
-    }
+    DynamicArray<T>& Set(size_t index, T value) {
+    if (index >= size) throw IndexOutOfRangeException(index, size);
+    items[index] = value;
+    return *this;
+}
 
     void Resize(size_t newSize) {
         if (newSize == size) return;

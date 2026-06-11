@@ -78,10 +78,12 @@ public:
         json arr = json::array();
         if (!seq) return arr;
         
-        size_t len = seq->GetLength();
-        for (size_t i = 0; i < len; ++i) {
-            arr.push_back(seq->Get(i));
+        SequenceIterator<T>* it = seq->GetIterator();
+        while (it->HasNext()) {
+            arr.push_back(it->Next());
         }
+        delete it;
+        
         return arr;
     }
 
@@ -89,10 +91,12 @@ public:
         json arr = json::array();
         if (!seq) return arr;
         
-        size_t len = seq->GetLength();
-        for (size_t i = 0; i < len; ++i) {
-            arr.push_back(seq->Get(i).GetValue());
+        SequenceIterator<Bit>* it = seq->GetIterator();
+        while (it->HasNext()) {
+            arr.push_back(it->Next().GetValue()); 
         }
+        delete it;
+        
         return arr;
     }
 };

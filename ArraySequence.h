@@ -123,7 +123,6 @@ public:
     Sequence<T>* Concat(Sequence<T>* list) const override {
         ArraySequence<T>* newSeq = new ArraySequence<T>(*this);
         SequenceIterator<T>* it = list->GetIterator();
-        
         while (it->HasNext()) {
             newSeq->Append(it->Next());
         }
