@@ -21,8 +21,8 @@ public:
     }
 
     DynamicArray(const DynamicArray<T>& dynamicArray) : items((dynamicArray.size > 0) ? new T[dynamicArray.size]() : nullptr), size(dynamicArray.size) {
-        if (this->items != nullptr && items != nullptr && count > 0) {
-            std::copy(items, items + count, this->items);
+        if (this->items != nullptr && items != nullptr && size > 0) {
+            std::copy(items, items + size, this->items);
         }
     }
 
